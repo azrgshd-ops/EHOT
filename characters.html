@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Биографии персонажей «Уэнсдей»</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: "PT Sans", Arial, sans-serif;
+    color: #eef1ff;
+    background: #0a0e1f;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== Фон Aurora ===== */
+  .aurora {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    background: radial-gradient(circle at 20% 20%, #101a3a 0%, #0a0e1f 60%);
+  }
+  .aurora span {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: .55;
+    will-change: transform;
+  }
+  .a1 { width: 60vw; height: 60vw; background: #2ee6a8; top: -20%; left: -15%; animation: drift1 18s ease-in-out infinite alternate; }
+  .a2 { width: 50vw; height: 50vw; background: #7a5cff; top: 10%; right: -15%; animation: drift2 22s ease-in-out infinite alternate; }
+  .a3 { width: 45vw; height: 45vw; background: #ff4fa0; bottom: -15%; left: 25%; animation: drift3 20s ease-in-out infinite alternate; }
+  .a4 { width: 40vw; height: 40vw; background: #ffb347; top: 40%; left: 45%; opacity: .3; animation: drift2 26s ease-in-out infinite alternate-reverse; }
+  @keyframes drift1 { to { transform: translate(12vw, 10vh) scale(1.15); } }
+  @keyframes drift2 { to { transform: translate(-10vw, 12vh) scale(1.1); } }
+  @keyframes drift3 { to { transform: translate(10vw, -12vh) scale(1.2); } }
+  @media (prefers-reduced-motion: reduce) {
+    .aurora span { animation: none; }
+  }
+
+  .wrap { max-width: 760px; margin: 0 auto; padding: 40px 18px 70px; }
+
+  header h1 {
+    font-size: clamp(26px, 6vw, 40px);
+    line-height: 1.2;
+    margin-bottom: 10px;
+    text-shadow: 0 2px 20px rgba(0,0,0,.6);
+  }
+  header p { color: #c9d2f2; font-size: 17px; max-width: 52ch; }
+
+  .hint {
+    margin: 26px 0 14px;
+    font-size: 15px;
+    color: #aeb9dd;
+    letter-spacing: .3px;
+  }
+
+  /* ===== Персонажи ===== */
+  .card {
+    background: rgba(14, 19, 44, .72);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 16px;
+    margin-bottom: 18px;
+    backdrop-filter: blur(6px);
+    overflow: hidden;
+    transition: border-color .3s, transform .3s;
+  }
+  .card:hover, .card:focus-within { border-color: rgba(46,230,168,.55); }
+
+  .btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 16px 18px;
+    background: none;
+    border: none;
+    color: #fff;
+    font: inherit;
+    font-size: 18px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+  }
+  .btn:focus-visible { outline: 2px solid #2ee6a8; outline-offset: -2px; border-radius: 16px; }
+
+  .badge {
+    flex: none;
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    font-weight: 700;
+    color: #0a0e1f;
+  }
+  .badge svg { width: 26px; height: 26px; }
+
+  .chev {
+    margin-left: auto;
+    flex: none;
+    transition: transform .3s;
+  }
+  .open .chev { transform: rotate(180deg); }
+
+  .bio {
+    max-height: 0;
+    opacity: 0;
+    transition: max-height .45s ease, opacity .35s ease, padding .3s;
+    padding: 0 18px;
+  }
+  .open .bio { max-height: 1200px; opacity: 1; padding: 4px 18px 20px; }
+
+  .kind {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .4px;
+    text-transform: uppercase;
+    color: #0a0e1f;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 8px;
+  }
+  .bio p { font-size: 16px; line-height: 1.55; color: #dde4ff; }
+  .bio p + p { margin-top: 8px; }
+
+  footer { margin-top: 34px; color: #8f9bc4; font-size: 14px; }
+</style>
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"><span class="a1"></span><span class="a2"></span><span class="a3"></span><span class="a4"></span></div>
+
+  <div class="wrap">
+    <header>
+      <h1>Биографии персонажей «Уэнсдей»</h1>
+      <p>Академия Невермор и её ученики: нажми на кнопку «Кто…» — и узнаешь историю каждого героя.</p>
+    </header>
+
+    <p class="hint">Нажми на любого персонажа, чтобы прочитать его биографию ▾</p>
+
+    <div id="list"></div>
+
+    <footer>Страница сделана для просмотра в любом браузере, в том числе в Acode.</footer>
+  </div>
+
+<script>
+const characters = [
+  {
+    name: "Уэнсдей Аддамс",
+    question: "Кто такая Уэнсдей Аддамс?",
+    kind: "Изгой-экстрасенс",
+    color: "#c9d2f2",
+    icon: "candle",
+    bio: [
+      "Дочь Гомеса и Мортиши Аддамс, ученица Академии Невермор. Мрачная, прямолинейная и ни с кем не хочет сближаться — но именно из-за неё в школе начинаются самые странные события.",
+      "Пишет мрачные детективные романы, виртуозно играет на виолончели и увлекается расследованиями: в Неверморе ей приходится распутывать загадочные дела, о которых не пишет ни одна газета."
+    ]
+  },
+  {
+    name: "Энид Синклер",
+    question: "Кто такая Энид Синклер?",
+    kind: "Оборотень",
+    color: "#ff8ad1",
+    icon: "moon",
+    bio: [
+      "Соседка Уэнсдей по комнате и полная её противоположность: яркая, шумная, обожает цветные свитера и соцсети. Энид — оборотень, но долгое время не могла обратиться в волка, за что переживала больше всех.",
+      "Всё меняется, когда подруге грозит опасность: Энид оборачивается и спасает Уэнсдей. С тех пор они — настоящие лучшие подруги, хоть и не признаются в этом вслух."
+    ]
+  },
+  {
+    name: "Бьянка Барклей",
+    question: "Кто такая Бьянка Барклей?",
+    kind: "Сирена",
+    color: "#5fd0ff",
+    icon: "wave",
+    bio: [
+      "Сирена и звезда Невермора: лучшая в плавании, уверенная в себе и любимая всеми. Как и все сирены, она умеет влиять на людей голосом — это называют чарами сирены.",
+      "Сначала соперничает с Уэнсдей, но со временем становится её союзницей. Бьянка умна и проницательна и не раз выручает друзей в серьёзных передрягах."
+    ]
+  },
+  {
+    name: "Ксавьер Торп",
+    question: "Кто такой Ксавьер Торп?",
+    kind: "Экстрасенс-художник",
+    color: "#b48cff",
+    icon: "eye",
+    bio: [
+      "Ученик Невермора с даром экстрасенса: он видит то, что скрыто от других, и рисует свои видения на бумаге — так появляется целый цикл странных картин.",
+      "Ещё в начале истории он спас Уэнсдей от падения на дорогу и с тех пор старается быть рядом. Его отец — знаменитый экстрасенс, из-за чего от Ксавьера все ждут очень многого."
+    ]
+  },
+  {
+    name: "Юджин Оттингер",
+    question: "Кто такой Юджин Оттингер?",
+    kind: "Повелитель пчёл",
+    color: "#ffd45f",
+    icon: "bee",
+    bio: [
+      "Тихий и застенчивый изгой, который умеет управлять пчёлами. Держит собственную пасеку и руководит школьным клубом юных пчеловодов.",
+      "Дружба с Уэнсдей меняет его жизнь: вместе они раскрывают тайны окрестностей Невермора, а Юджин учится быть смелее и отстаивать себя."
+    ]
+  },
+  {
+    name: "Тайлер Гэлпин",
+    question: "Кто такой Тайлер Гэлпин?",
+    kind: "Хайд",
+    color: "#ff7a7a",
+    icon: "flame",
+    bio: [
+      "Обычный парень из городка Джерико, сын местного шерифа, работает в кофейне и поначалу кажется самым нормальным человеком в истории.",
+      "Но у Тайлера есть страшный секрет: он — хайд, монстр, живущий внутри человека. Правда о нём становится главным потрясением первого сезона."
+    ]
+  },
+  {
+    name: "Рука (Вещь)",
+    question: "Кто такой Рука?",
+    kind: "Живая рука",
+    color: "#9be6a8",
+    icon: "hand",
+    bio: [
+      "Живая отрубленная рука — верный слуга семьи Аддамс. Не говорит, зато отлично жестикулирует, топает пальцами и умело открывает замки.",
+      "Рука помогает Уэнсдей в расследованиях, передаёт записки, добывает улики и всегда приходит на помощь — маленький, но самый преданный герой Невермора."
+    ]
+  }
+];
+
+const icons = {
+  candle: '<svg viewBox="0 0 24 24" fill="none"><path d="M12 3c1.6 2 2.4 3.4 2.4 4.6A2.4 2.4 0 0 1 12 10a2.4 2.4 0 0 1-2.4-2.4C9.6 6.4 10.4 5 12 3Z" fill="currentColor"/><rect x="10.6" y="11" width="2.8" height="10" rx="1" fill="currentColor"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" fill="none"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" fill="currentColor"/></svg>',
+  wave: '<svg viewBox="0 0 24 24" fill="none"><path d="M2 12c2-3 4-3 6 0s4 3 6 0 4-3 6 0" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M2 18c2-3 4-3 6 0s4 3 6 0 4-3 6 0" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  eye: '<svg viewBox="0 0 24 24" fill="none"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg>',
+  bee: '<svg viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="14" rx="4.5" ry="6" fill="currentColor"/><path d="M8 11h8M7.5 14.5h9M9 18h6" stroke="#0a0e1f" stroke-width="1.8" stroke-linecap="round"/><path d="M9 7c-1-2 .5-4 2-3M15 7c1-2-.5-4-2-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  flame: '<svg viewBox="0 0 24 24" fill="none"><path d="M12 3c3 4 6 6.5 6 10a6 6 0 0 1-12 0c0-3.5 3-6 6-10Z" fill="currentColor"/><path d="M12 11c1.4 1.8 2.4 3 2.4 4.4A2.4 2.4 0 0 1 12 17.8a2.4 2.4 0 0 1-2.4-2.4C9.6 14 10.6 12.8 12 11Z" fill="#0a0e1f"/></svg>',
+  hand: '<svg viewBox="0 0 24 24" fill="none"><path d="M7 20V8.5a1.5 1.5 0 0 1 3 0V13m0-1V6a1.5 1.5 0 0 1 3 0v7m0-1V7.5a1.5 1.5 0 0 1 3 0V13m0-2a1.5 1.5 0 0 1 3 0v4a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L7 20Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
+
+const list = document.getElementById('list');
+characters.forEach((c, i) => {
+  const card = document.createElement('article');
+  card.className = 'card';
+
+  const btn = document.createElement('button');
+  btn.className = 'btn';
+  btn.setAttribute('aria-expanded', 'false');
+  btn.innerHTML = '<span class="badge" style="background:' + c.color + '">' + icons[c.icon] + '</span>' +
+    '<span></span>' +
+    '<svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  btn.querySelector('span:nth-child(2)').textContent = c.question;
+
+  const bio = document.createElement('div');
+  bio.className = 'bio';
+  const kind = document.createElement('span');
+  kind.className = 'kind';
+  kind.style.background = c.color;
+  kind.textContent = c.kind;
+  bio.appendChild(kind);
+  c.bio.forEach(text => {
+    const p = document.createElement('p');
+    p.textContent = text;
+    bio.appendChild(p);
+  });
+
+  btn.addEventListener('click', () => {
+    const opened = card.classList.toggle('open');
+    btn.setAttribute('aria-expanded', opened ? 'true' : 'false');
+  });
+
+  card.appendChild(btn);
+  card.appendChild(bio);
+  list.appendChild(card);
+});
+</script>
+</body>
+</html>
